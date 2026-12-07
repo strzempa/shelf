@@ -61,6 +61,16 @@ public class HomeRedirectService extends AccessibilityService {
     /** Sent by Shelf Mirror when it wakes the TV for AirPlay: show that, not the wake app. */
     static final String ACTION_SKIP_WAKE_APP = "dev.shelf.launcher.SKIP_WAKE_APP";
 
+    /**
+     * Fire OS only sends the TV "turn on and switch to me" (CEC One Touch Play) when Home is
+     * pressed, not when an app wakes it, and it cannot tell that the TV was switched off with
+     * the TV's own remote. So when AirPlay starts and the Fire TV was asleep or its remote has
+     * not been used for a while, we press Home for it, then hand the screen back to AirPlay.
+     */
+    static final String AIRPLAY_TO_FRONT = "dev.shelf.airplay.TO_FRONT";
+    static final long REMOTE_IDLE_MS = 3 * 60 * 1000L;
+    private long lastKey, lastTvOnPress;
+
     /** No app by default: pick one with Menu → "Open when the TV turns on". */
     static final String DEFAULT_WAKE_APP = "";
     static final long WAKE_WINDOW_MS = 15000;
@@ -84,6 +94,7 @@ public class HomeRedirectService extends AccessibilityService {
                 skipWakeUntil = now + 30000;
                 wakeUntil = now + WAKE_WINDOW_MS;   // and don't put Shelf over the picture either
                 Log.i(TAG, "TV woken for AirPlay");
+                turnTvOnIfIdle(i.getBooleanExtra("asleep", false));
             } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
                 onTvOn("screen on");
             } else if (AudioManager.ACTION_HDMI_AUDIO_PLUG.equals(a)) {
@@ -93,6 +104,37 @@ public class HomeRedirectService extends AccessibilityService {
             }
         }
     };
+
+    void turnTvOnIfIdle(boolean asleep) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastTvOnPress < WAKE_WINDOW_MS) return;
+        if (!asleep && lastKey != 0 && now - lastKey < REMOTE_IDLE_MS) {
+            Log.i(TAG, "remote used " + (now - lastKey) / 1000 + " s ago: the TV is on");
+            return;
+        }
+        lastTvOnPress = now;
+        Log.i(TAG, "pressing Home to turn the TV on (" + (asleep ? "was asleep" : "remote idle") + ")");
+        handler.postDelayed(new Runnable() {
+            public void run() {
+                wakeUntil = SystemClock.uptimeMillis() + WAKE_WINDOW_MS;
+                performGlobalAction(GLOBAL_ACTION_HOME);
+                handler.postDelayed(new Runnable() {
+                    public void run() {
+                        sendBroadcast(new Intent(AIRPLAY_TO_FRONT).setPackage("dev.shelf.airplay"));
+                    }
+                }, 300);
+            }
+        }, asleep ? 800 : 0);
+    }
+
+    /** Only notes when the remote was last used; every key goes on as usual. */
+    @Override
+    protected boolean onKeyEvent(KeyEvent e) {
+        int k = e.getKeyCode();
+        // After a power key the TV may well be off.
+        lastKey = (k == KeyEvent.KEYCODE_POWER || k == KeyEvent.KEYCODE_TV_POWER) ? 0 : SystemClock.uptimeMillis();
+        return false;
+    }
 
     /** The TV came on (Fire TV woke, booted or HDMI came back): open the chosen app. */
     void onTvOn(String why) {
