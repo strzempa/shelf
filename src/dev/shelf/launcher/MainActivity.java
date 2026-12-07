@@ -157,6 +157,7 @@ public class MainActivity extends Activity {
         super.onResume();
         HomeRedirectService.clearBypass(this);
         HomeRedirectService.shelfResumed(this);
+        checkUpdates(false);
         if (dirty) {
             dirty = false;
             reload();
@@ -661,10 +662,50 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        items.add(getString(R.string.check_updates));
+        acts.add(new Runnable() {
+            public void run() {
+                checkUpdates(true);
+            }
+        });
         new AlertDialog.Builder(this, android.R.style.Theme_Material_Dialog_Alert)
                 .setTitle(a.label)
                 .setItems(items.toArray(new String[0]), (d, w) -> acts.get(w).run())
                 .show();
+    }
+
+    // ---------------------------------------------------------------- updates
+
+    static final String[][] UPDATABLE = {
+            {"shelf", "dev.shelf.launcher", "Shelf"},
+            {"shelf-mirror", "dev.shelf.airplay", "Shelf Mirror"},
+    };
+
+    /**
+     * Looks for new releases of Shelf and Shelf Mirror on GitHub, at most once a day unless asked.
+     * Each version is offered once; "Later" skips it until a newer one comes out.
+     */
+    void checkUpdates(final boolean asked) {
+        final SharedPreferences up = getSharedPreferences("updates", MODE_PRIVATE);
+        long now = System.currentTimeMillis();
+        if (!asked && now - up.getLong("lastCheck", 0) < Updater.CHECK_EVERY_MS) return;
+        up.edit().putLong("lastCheck", now).apply();
+        final int[] pending = {UPDATABLE.length};
+        final boolean[] found = {false};
+        for (final String[] u : UPDATABLE) {
+            Updater.check(this, u[0], u[1], u[2], update -> {
+                pending[0]--;
+                if (update != null && !isFinishing()
+                        && (asked || !update.version.equals(up.getString("skip:" + update.pkg, "")))) {
+                    found[0] = true;
+                    Updater.offer(this, update,
+                            () -> up.edit().putString("skip:" + update.pkg, update.version).apply());
+                }
+                if (pending[0] == 0 && asked && !found[0]) {
+                    Toast.makeText(this, R.string.up_to_date, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
     void showHidden(final List<AppEntry> list) {

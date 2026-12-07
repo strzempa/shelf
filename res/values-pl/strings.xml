@@ -17,4 +17,13 @@
     <string name="show_apps">Pokaż aplikacje</string>
     <string name="show">Pokaż</string>
     <string name="settings">Ustawienia</string>
+    <string name="check_updates">Sprawdź aktualizacje</string>
+    <string name="up_to_date">Wszystko jest aktualne</string>
+    <string name="update_title">Dostępna aktualizacja: %1$s %2$s</string>
+    <string name="update_message">Zainstalować teraz? Aplikacja uruchomi się ponownie.</string>
+    <string name="update_install">Zainstaluj</string>
+    <string name="update_later">Później</string>
+    <string name="update_downloading">Pobieranie: %s…</string>
+    <string name="update_failed">Nie udało się zainstalować aktualizacji</string>
+    <string name="update_allow">Pozwól tej aplikacji instalować aplikacje i spróbuj ponownie</string>
 </resources>

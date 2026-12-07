@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.shelf.launcher"
-    android:versionCode="1"
+    android:versionCode="10000"
     android:versionName="1.0">
 
     <uses-sdk android:minSdkVersion="22" android:targetSdkVersion="28" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:label="@string/app_name"
@@ -48,5 +50,7 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/a11y" />
         </service>
+
+        <receiver android:name=".Updater$UpdateReceiver" android:exported="false" />
     </application>
 </manifest>

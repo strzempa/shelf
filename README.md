@@ -11,6 +11,9 @@ A clean, tvOS-style home screen for Amazon Fire TV, with no ads and no sponsored
 - **Open an app when the TV turns on**: Menu → *Open when the TV turns on*. This suits a smart
   home dashboard, a TV app or a music app.
 - *Settings* and *Fire TV* tiles still take you to the Amazon screens when you need them.
+- **Updates** for Shelf and Shelf Mirror from GitHub Releases, offered once a day or from
+  Menu → *Check for updates*.
+- When Shelf Mirror turns the TV on for AirPlay, Shelf shows that instead of the "TV on" app.
 - English and Polish.
 
 > Fire TV is a trademark of Amazon. This project is not affiliated with or endorsed by Amazon.
@@ -38,6 +41,8 @@ Stick 4K (1st gen, Fire OS 7.7).
    # turn on the Home button service (Fire OS has no menu for third-party ones)
    adb shell settings put secure enabled_accessibility_services dev.shelf.launcher/dev.shelf.launcher.HomeRedirectService
    adb shell settings put secure accessibility_enabled 1
+   # optional, for updates from Shelf
+   adb shell appops set dev.shelf.launcher REQUEST_INSTALL_PACKAGES allow
    ```
 3. Press Home.
 
@@ -54,7 +59,8 @@ export ANDROID_HOME=~/Library/Android/sdk     # or wherever your SDK is
 
 Without a key, the first build creates a throw-away signing key in `local.keystore`. To sign with
 your own key, set `KEYSTORE`, `KEYSTORE_PASS` and `KEY_ALIAS` (in the environment or a
-`local.env` file).
+`local.env` file). `VERSION_NAME=1.2.0 ./build.sh` sets the version. CI does this from the tag
+(`v1.2.0`).
 
 ## See also
 

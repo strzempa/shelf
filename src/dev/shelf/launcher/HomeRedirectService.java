@@ -57,7 +57,9 @@ public class HomeRedirectService extends AccessibilityService {
     };
     private View bridge;
     private long lastRedirect;
-    private long lastWake, wakeUntil;
+    private long lastWake, wakeUntil, skipWakeUntil;
+    /** Sent by Shelf Mirror when it wakes the TV for AirPlay: show that, not the wake app. */
+    static final String ACTION_SKIP_WAKE_APP = "dev.shelf.launcher.SKIP_WAKE_APP";
 
     /** No app by default: pick one with Menu → "Open when the TV turns on". */
     static final String DEFAULT_WAKE_APP = "";
@@ -77,7 +79,12 @@ public class HomeRedirectService extends AccessibilityService {
         public void onReceive(Context c, Intent i) {
             if (isInitialStickyBroadcast()) return;
             String a = i.getAction();
-            if (Intent.ACTION_SCREEN_ON.equals(a)) {
+            if (ACTION_SKIP_WAKE_APP.equals(a)) {
+                long now = SystemClock.uptimeMillis();
+                skipWakeUntil = now + 30000;
+                wakeUntil = now + WAKE_WINDOW_MS;   // and don't put Shelf over the picture either
+                Log.i(TAG, "TV woken for AirPlay");
+            } else if (Intent.ACTION_SCREEN_ON.equals(a)) {
                 onTvOn("screen on");
             } else if (AudioManager.ACTION_HDMI_AUDIO_PLUG.equals(a)) {
                 if (i.getIntExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, 0) == 1) onTvOn("hdmi audio");
@@ -92,6 +99,7 @@ public class HomeRedirectService extends AccessibilityService {
         final String pkg = wakeApp(this);
         if (pkg.isEmpty()) return;
         long now = SystemClock.uptimeMillis();
+        if (now < skipWakeUntil) return;
         if (now - lastWake < WAKE_WINDOW_MS) return;
         lastWake = now;
         wakeUntil = now + WAKE_WINDOW_MS;
@@ -100,7 +108,7 @@ public class HomeRedirectService extends AccessibilityService {
             public void run() {
                 Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
                 if (i == null) i = getPackageManager().getLaunchIntentForPackage(pkg);
-                if (i == null) return;
+                if (i == null || SystemClock.uptimeMillis() < skipWakeUntil) return;
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try {
                     startActivity(i);
@@ -142,6 +150,7 @@ public class HomeRedirectService extends AccessibilityService {
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_ON);
         f.addAction(AudioManager.ACTION_HDMI_AUDIO_PLUG);
         f.addAction("android.intent.action.HDMI_PLUGGED");
+        f.addAction(ACTION_SKIP_WAKE_APP);
         registerReceiver(wakeReceiver, f);
         // Connected shortly after boot: the TV has just been switched on.
         if (SystemClock.elapsedRealtime() < 3 * 60 * 1000L) onTvOn("boot");
