@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="a11y_label">Shelf – przycisk Home</string>
+    <string name="a11y_desc">Po naciśnięciu Home otwiera launcher Shelf zamiast ekranu głównego Fire TV.</string>
+    <string name="hint">Przytrzymaj OK, aby przenieść   ·   Menu – opcje</string>
+    <string name="move_hint">Strzałki – przesuń   ·   OK – gotowe</string>
+    <string name="cannot_launch">Nie można uruchomić: %s</string>
+    <string name="move">Przenieś</string>
+    <string name="hide">Ukryj</string>
+    <string name="show_hidden">Pokaż ukryte aplikacje (%d)</string>
+    <string name="wake_app_on">Otwieraj po włączeniu TV</string>
+    <string name="wake_app_off">Nie otwieraj po włączeniu TV</string>
+    <string name="wake_app_none">Po włączeniu TV: ekran główny</string>
+    <string name="wake_app_set">Po włączeniu TV: %s</string>
+    <string name="app_info">Informacje o aplikacji</string>
+    <string name="unavailable">Niedostępne</string>
+    <string name="show_apps">Pokaż aplikacje</string>
+    <string name="show">Pokaż</string>
+    <string name="settings">Ustawienia</string>
+</resources>

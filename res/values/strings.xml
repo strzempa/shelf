@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shelf</string>
+    <string name="a11y_label">Shelf – Home button</string>
+    <string name="a11y_desc">Opens the Shelf launcher instead of the Fire TV home screen when Home is pressed.</string>
+    <string name="hint">Hold OK to move   ·   Menu – options</string>
+    <string name="move_hint">Arrows – move   ·   OK – done</string>
+    <string name="cannot_launch">Cannot open %s</string>
+    <string name="move">Move</string>
+    <string name="hide">Hide</string>
+    <string name="show_hidden">Show hidden apps (%d)</string>
+    <string name="wake_app_on">Open when the TV turns on</string>
+    <string name="wake_app_off">Don\'t open when the TV turns on</string>
+    <string name="wake_app_none">When the TV turns on: home screen</string>
+    <string name="wake_app_set">When the TV turns on: %s</string>
+    <string name="app_info">App info</string>
+    <string name="unavailable">Not available</string>
+    <string name="show_apps">Show apps</string>
+    <string name="show">Show</string>
+    <string name="settings">Settings</string>
+</resources>

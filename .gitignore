@@ -1,0 +1,5 @@
+build/
+*.keystore
+*.jks
+local.env
+.DS_Store
