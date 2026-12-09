@@ -67,6 +67,13 @@ your own key, set `KEYSTORE`, `KEYSTORE_PASS` and `KEY_ALIAS` (in the environmen
 [Shelf Mirror](https://github.com/strzempa/shelf-mirror) is a free AirPlay screen-mirroring and audio receiver for Fire
 TV. If it is installed, Shelf starts it as soon as the Fire TV boots.
 
+## Support
+
+Shelf is free and has no ads. If it made your Fire TV nicer to use, you can buy me a coffee:
+
+[![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy%20me%20a%20coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/strzempa)
+[![Sponsor on GitHub](https://img.shields.io/badge/GitHub%20Sponsors-%E2%9D%A4-db61a2?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/strzempa)
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
